@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Filosofía - Mateo</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --bg: #f4f7f9;
+            --mateo-blue: #007bff;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 650px; position: relative; }
+        .setup, .quiz-area, .results { display: none; }
+        .active { display: block; }
+        
+        button { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 10px; cursor: pointer; width: 100%; font-size: 16px; margin-top: 15px; transition: 0.3s; font-weight: bold; }
+        button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+        .option { border: 2px solid #edf2f7; padding: 15px; margin: 10px 0; border-radius: 10px; cursor: pointer; transition: 0.2s; background: #fff; }
+        .option:hover { border-color: var(--primary); background: #f8fbff; }
+        .selected { border-color: var(--primary); background: #eef6ff; }
+        .correct { border-color: var(--success) !important; background: #eafaf1 !important; color: #1e8449; font-weight: bold; }
+        .incorrect { border-color: var(--error) !important; background: #fdf2f2 !important; color: #943126; }
+
+        .feedback-box { margin-top: 20px; padding: 15px; border-radius: 10px; display: none; border-left: 6px solid; animation: slideIn 0.3s ease-out; }
+        .feedback-success { background: #eafaf1; border-color: var(--success); }
+        .feedback-error { background: #fdf2f2; border-color: var(--error); }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .progress-bar { height: 10px; background: #e2e8f0; border-radius: 5px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        .footer-mateo { text-align: center; margin-top: 30px; font-weight: bold; color: var(--mateo-blue); font-size: 0.9rem; border-top: 1px solid #eee; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align:center; color:#2d3748; margin-bottom: 5px;">Filosofía: Individuo y Sociedad</h1>
+    <p style="text-align:center; color:#718096; margin-bottom: 25px;">Repaso del Tema 7</p>
+
+    <div id="setup" class="active">
+        <button onclick="startQuiz(10)"> 10 preguntas</button>
+        <button onclick="startQuiz(20)"> 20 preguntas</button>
+    </div>
+
+    <div id="quiz-area">
+        <div class="progress-bar"><div id="fill" class="progress-fill"></div></div>
+        <div id="progress-text" style="font-size: 0.85rem; color: #a0aec0; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;"></div>
+        <div id="question-text" style="font-size: 1.25rem; font-weight: 700; color: #2d3748; margin-bottom: 20px;"></div>
+        <div id="options-container"></div>
+        
+        <div id="feedback" class="feedback-box">
+            <strong id="feedback-title"></strong>
+            <p id="feedback-text" style="margin-top: 5px; line-height: 1.4;"></p>
+        </div>
+
+        <button id="action-btn" onclick="handleAction()">Comprobar respuesta</button>
+    </div>
+
+    <div id="results" style="text-align:center;">
+        <p>Tu puntuación ha sido:</p>
+        <div id="score-text" style="font-size: 3rem; font-weight: 800; color: var(--primary); margin: 20px 0;"></div>
+        <button onclick="location.reload()">Volver a intentar</button>
+    </div>
+
+    <div class="footer-mateo">
+        Hecho por tu increíble novio Mateo
+    </div>
+</div>
+
+<script>
+    // Banco completo de 20 preguntas extraídas de tus apuntes
+    const fullBank = [
+        { q: "¿De qué término latino proviene 'Individuo'?", a: ["Indiviso", "Individium", "Civitas"], c: 1, exp: "Proviene de 'Individium': aquello que si se divide, deja de ser lo que es." },
+        { q: "Un individuo 'en particular' debe ser...", a: ["Parte de un grupo mayor", "Tener existencia propia", "Un concepto abstracto"], c: 1, exp: "Debe tener existencia propia y no ser parte de otra cosa." },
+        { q: "La Sociedad Humana se asienta sobre un...", a: ["Territorio", "Sentimiento", "Acuerdo invisible"], c: 0, exp: "Es la agrupación sobre un territorio de seres humanos con cultura común." },
+        { q: "La política es el poder administrativo y...", a: ["Voluntario", "Coercitivo", "Religioso"], c: 1, exp: "Es coercitivo porque se encarga de hacer posible la convivencia mediante la fuerza legítima si es necesario." },
+        { q: "¿Qué es la Civilidad?", a: ["Vivir sin leyes", "La virtud del ciudadano por antonomasia", "El derecho a votar"], c: 1, exp: "Consiste en vivir con responsabilidad la condición de miembro de una sociedad." },
+        { q: "El buen ciudadano busca su bien particular...", a: ["Sin importar el resto", "Sin perjudicar el bien común", "Por encima de las leyes"], c: 1, exp: "Debe equilibrar su interés con el bienestar de la comunidad." },
+        { q: "¿Qué filósofos representan las Teorías Naturalistas?", a: ["Locke y Rousseau", "Platón y Aristóteles", "Marx y Weber"], c: 1, exp: "Platón y Aristóteles son los clásicos defensores de que el hombre es social por naturaleza." },
+        { q: "Para los naturalistas, vivir en sociedad está en...", a: ["La esencia del ser humano", "Un contrato firmado", "La elección del individuo"], c: 0, exp: "Forma parte de su definición y de su esencia." },
+        { q: "¿Qué dice la teoría naturalista sobre la prioridad?", a: ["El individuo es antes que la sociedad", "La sociedad es anterior al individuo", "El Estado no es necesario"], c: 1, exp: "La sociedad es anterior porque es la condición necesaria para que la vida sea posible." },
+        { q: "¿Quién dijo que el poder político tiene el monopolio de la fuerza?", a: ["Karl Marx", "Max Weber", "Platón"], c: 1, exp: "Max Weber definió al Estado por poseer el patrimonio exclusivo de la fuerza física legítima." },
+        { q: "Rasgo del Totalitarismo respecto al Estado:", a: ["Intervención en todos los ámbitos", "Poca presencia estatal", "Solo interviene en economía"], c: 0, exp: "El Estado totalitario controla absolutamente todos los aspectos de la vida pública y privada." },
+        { q: "En el Fascismo, ¿qué es lo más importante?", a: ["La libertad individual", "El Estado", "La religión"], c: 1, exp: "Lo que importa es el Estado, no el individuo." },
+        { q: "¿Cómo es la división de poderes en el Totalitarismo?", a: ["Muy estricta", "No existe", "Solo existe el judicial"], c: 1, exp: "No existe la división de poderes; todo se concentra en una sola mano." },
+        { q: "¿Cómo se organiza la sociedad en el Fascismo?", a: ["De forma igualitaria", "De forma jerarquizada", "De forma democrática"], c: 1, exp: "La sociedad se organiza por rangos y jerarquías estrictas." },
+        { q: "¿Cuántos partidos hay en un sistema totalitario?", a: ["Varios", "Uno solo, fundido con el Estado", "Ninguno"], c: 1, exp: "Existe un único partido que no se diferencia de la estructura del Estado." },
+        { q: "¿Existe libertad en el sistema Fascista?", a: ["Solo libertad de expresión", "No hay libertad", "Libertad económica total"], c: 1, exp: "Una de las características base es que 'No hay libertad'." },
+        { q: "La política decide cómo se ha de organizar la...", a: ["Economía mundial", "Convivencia", "Justicia divina"], c: 1, exp: "Es una actividad desarrollada por miembros de una colectividad para decidir la convivencia." },
+        { q: "Según el significado 'general' de individuo, este es...", a: ["Solo un humano", "Cualquier miembro de un tipo de cosas", "Un ciudadano con derechos"], c: 1, exp: "En general, individuo es cualquier ejemplar de una especie o tipo." },
+        { q: "La civilidad implica ser consciente de derechos y de...", a: ["Deseos", "Obligaciones", "Propiedades"], c: 1, exp: "Ser ciudadano responsable implica reconocer que también tenemos deberes u obligaciones." },
+        { q: "La sociedad permite que la vida de la persona sea...", a: ["Posible", "Breve", "Solitaria"], c: 0, exp: "Sin sociedad, la vida humana (tal como la conocemos) no sería posible según los naturalistas." }
+    ];
+
+    let currentQuestions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let selectedIdx = null;
+    let showingFeedback = false;
+
+    function startQuiz(num) {
+        // MEZCLAR EL BANCO Y SELECCIONAR (Ahora siempre habrá suficientes)
+        currentQuestions = [...fullBank].sort(() => Math.random() - 0.5).slice(0, num);
+        document.getElementById('setup').classList.remove('active');
+        document.getElementById('quiz-area').classList.add('active');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        showingFeedback = false;
+        selectedIdx = null;
+        const qData = currentQuestions[currentIdx];
+        
+        document.getElementById('fill').style.width = `${(currentIdx / currentQuestions.length) * 100}%`;
+        document.getElementById('progress-text').innerText = `Pregunta ${currentIdx + 1} de ${currentQuestions.length}`;
+        document.getElementById('question-text').innerText = qData.q;
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('action-btn').innerText = "Comprobar respuesta";
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        // Mezclar también las opciones de la pregunta
+        const shuffledOptions = qData.a.map((opt, i) => ({ text: opt, originalIdx: i }))
+                                     .sort(() => Math.random() - 0.5);
+
+        shuffledOptions.forEach((opt) => {
+            const div = document.createElement('div');
+            div.classList.add('option');
+            div.innerText = opt.text;
+            div.onclick = () => {
+                if(showingFeedback) return;
+                document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+                div.classList.add('selected');
+                selectedIdx = opt.originalIdx;
+                // Guardamos la referencia del div seleccionado para aplicar clases luego
+                window.lastSelectedDiv = div;
+            };
+            container.appendChild(div);
+            
+            // Guardar cuál es el div de la respuesta correcta para marcarlo si fallas
+            if(opt.originalIdx === qData.c) window.correctDiv = div;
+        });
+    }
+
+    function handleAction() {
+        if (selectedIdx === null && !showingFeedback) return alert("¡Mateo dice que elijas una opción!");
+
+        if (!showingFeedback) {
+            showingFeedback = true;
+            const qData = currentQuestions[currentIdx];
+            const feedbackBox = document.getElementById('feedback');
+            feedbackBox.style.display = 'block';
+            
+            if (selectedIdx === qData.c) {
+                window.lastSelectedDiv.classList.add('correct');
+                feedbackBox.className = "feedback-box feedback-success";
+                document.getElementById('feedback-title').innerText = "✅ ¡Exacto!";
+                score++;
+            } else {
+                window.lastSelectedDiv.classList.add('incorrect');
+                window.correctDiv.classList.add('correct');
+                feedbackBox.className = "feedback-box feedback-error";
+                document.getElementById('feedback-title').innerText = "❌ No es correcto";
+            }
+            
+            document.getElementById('feedback-text').innerText = qData.exp;
+            document.getElementById('action-btn').innerText = "Continuar";
+        } else {
+            currentIdx++;
+            if (currentIdx < currentQuestions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-area').classList.remove('active');
+        document.getElementById('results').classList.add('active');
+        document.getElementById('score-text').innerText = `${score} / ${currentQuestions.length}`;
+    }
+</script>
+</body>
+</html>

@@ -243,7 +243,7 @@
 
         <div class="caja">
 
-            <h1>🥰 ¡Lo sabía! ❤️</h1>
+            
 
             <h2>¿A qué hora nos vemos?</h2>
 
@@ -400,7 +400,7 @@
             const hora = document.getElementById("hora").value;
 
             if (!hora) {
-                alert("¡Tienes que elegir una hora! ❤️");
+                alert("¡Tienes que elegir una hora!");
                 return;
             }
 
@@ -410,7 +410,7 @@
                 Number(partes[0]) * 60 + Number(partes[1]);
 
             if (minutosTotales <= 15 * 60) {
-                alert("¡La hora tiene que ser después de las 15:00! ❤️");
+                alert("¿No ves que tiene que ser después de las 15:00? ¿Tienes dengue o que?");
                 return;
             }
 
@@ -443,11 +443,9 @@
             // Mostrar confirmación con hora y lugar
 
             document.getElementById("textoConfirmacion").innerHTML =
-                "¡Perfecto, nos vemos en " +
-                escaparHTML(lugar) +
-                " a las " +
+                "¡Perfecto, nos vemos ahí a las " +
                 escaparHTML(horaElegida) +
-                "! ❤️";
+                "! te amo boluda ❤️";
 
             document.getElementById("mensajeFinal").style.display =
                 "flex";
@@ -457,8 +455,8 @@
             setTimeout(() => {
 
                 document.getElementById("mensajeFinal").innerHTML = `
-                    ¡Ya puedes cerrar esta página! ❤️
-                    <span>Nos vemos pronto 🥰</span>
+                    ¡Ya puedes cerrar esta página! 😁
+                    
                 `;
 
             }, 2000);
